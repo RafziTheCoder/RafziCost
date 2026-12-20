@@ -1,4 +1,4 @@
-# DanaKu – Aplikasi Pencatat Keuangan Offline (Android)
+# Rafzi Cost – Aplikasi Pencatat Keuangan Offline (Android)
 
 Aplikasi sederhana untuk mencatat **dana masuk, pengeluaran harian, tabungan, dan dana darurat**, lengkap dengan grafik, rekap PDF, dan tema yang bisa diganti. Semua data tersimpan **di HP Anda sendiri**. Tidak ada server, tidak perlu akun, dan berjalan **tanpa internet**.
 
@@ -17,7 +17,8 @@ Sisa Dana = Total Dana Masuk − Total Pengeluaran − Total Tabungan − Total 
 | `index.html` | Seluruh aplikasi (tampilan, grafik, pembuat PDF) dalam satu berkas |
 | `manifest.json` | Data agar bisa dipasang seperti aplikasi (nama, ikon, warna) |
 | `sw.js` | Menyimpan aplikasi di HP agar jalan offline |
-| `icon-192.png`, `icon-512.png` | Ikon aplikasi |
+| `icon-192.png`, `icon-512.png` | Ikon aplikasi biasa |
+| `icon-maskable-192.png`, `icon-maskable-512.png` | Ikon penuh tanpa latar putih (Android memotongnya jadi bulat/kotak membulat) |
 | `README.md` | Panduan ini |
 
 Tidak ada pustaka luar. Grafik dan PDF dibuat langsung oleh kode di `index.html`, jadi tidak butuh internet saat dipakai.
@@ -37,6 +38,7 @@ Tidak ada pustaka luar. Grafik dan PDF dibuat langsung oleh kode di `index.html`
   - *Dana Darurat*: grafik lollipop, per bulan secara bawaan.
   - Tabungan dan dana darurat bisa dipilah per **Tanggal / Bulan / Tahun**, dengan pilihan bulan atau tahun di bawahnya.
   - Ketuk titik atau batang untuk melihat nilai tepatnya.
+- **Excel pengeluaran**: di tab Rekap ketuk **📊 Unduh Excel Pengeluaran**. Rentang dipilih lewat tombol cepat (Hari ini / Minggu ini / Bulan ini / Bulan lalu / Tahun ini / Semua) atau dua tanggal bebas. File `.xlsx` hanya berisi satu tabel: Tanggal, Jenis Pengeluaran, Keterangan Pengeluaran, Nominal Pengeluaran, dan baris Total Pengeluaran di bawahnya. Dibuat langsung di HP tanpa internet.
 - **Rekap PDF**: pilih rentang tanggal (atau tombol cepat Bulan ini / Bulan lalu / Tahun ini / Semua), lalu **Unduh Rekap PDF**. PDF berisi ringkasan, pengeluaran per kategori, grafik pengeluaran, dan daftar transaksi.
 - **Tema** (ikon 🎨 di kanan atas): Biru Laut (bawaan, ornamen garis emas dan putih), Satu Warna, Gradien (dua warna + arah), atau Foto dari galeri sebagai latar.
 - **Cadangan data**: di menu 🎨 ada **Ekspor** (berkas `.json`) dan **Impor**.
@@ -51,16 +53,16 @@ Chrome hanya mengizinkan pemasangan dari alamat **https**, jadi berkas perlu dit
 
 ### A1. Netlify Drop (tercepat, sekitar 2 menit)
 
-1. Di komputer, **ekstrak** `DanaKu.zip` sehingga ada folder `DanaKu` berisi 6 berkas di atas.
+1. Di komputer, **ekstrak** `RafziCost.zip` sehingga ada folder `RafziCost` berisi 6 berkas di atas.
 2. Buka **https://app.netlify.com/drop** di browser komputer.
-3. **Seret folder `DanaKu`** ke kotak yang tersedia. Tunggu hingga muncul alamat seperti `https://nama-acak.netlify.app`.
+3. **Seret folder `RafziCost`** ke kotak yang tersedia. Tunggu hingga muncul alamat seperti `https://nama-acak.netlify.app`.
 4. Situs yang diunggah tanpa akun biasanya hanya aktif sementara. Buat akun gratis (atau masuk) dan klaim situs itu agar alamatnya permanen.
 5. Lanjut ke bagian **Pasang di HP** di bawah.
 
 ### A2. GitHub Pages (gratis, permanen)
 
 1. Buat akun di https://github.com, lalu **New repository** (nama bebas, misalnya `danaku`, pilih *Public*).
-2. Klik **uploading an existing file**, unggah **semua isi** folder `DanaKu` (bukan foldernya), lalu **Commit changes**.
+2. Klik **uploading an existing file**, unggah **semua isi** folder `RafziCost` (bukan foldernya), lalu **Commit changes**.
 3. Buka **Settings → Pages**. Pada *Branch* pilih `main` dan folder `/ (root)`, lalu **Save**.
 4. Tunggu 1–3 menit. Alamatnya `https://NAMA-ANDA.github.io/danaku/`.
 5. Lanjut ke **Pasang di HP**.
@@ -71,9 +73,9 @@ Chrome hanya mengizinkan pemasangan dari alamat **https**, jadi berkas perlu dit
 
 1. Di HP Android, buka alamat tadi di **Chrome**.
 2. Ketuk menu **⋮** (titik tiga) di kanan atas, lalu pilih **Instal aplikasi** (atau **Tambahkan ke layar utama**, lalu **Instal**).
-3. Ikon **DanaKu** muncul di layar utama dan di daftar aplikasi.
+3. Ikon **Rafzi Cost** muncul di layar utama dan di daftar aplikasi.
 4. **Buka sekali** aplikasi itu selagi online, supaya semua berkas tersimpan di HP.
-5. Tes offline: aktifkan **mode pesawat**, lalu buka DanaKu. Aplikasi harus tetap terbuka dan berfungsi.
+5. Tes offline: aktifkan **mode pesawat**, lalu buka Rafzi Cost. Aplikasi harus tetap terbuka dan berfungsi.
 
 Berkas PDF yang diunduh dari aplikasi ini tersimpan di folder **Download** HP (lihat notifikasi unduhan Chrome).
 
@@ -102,7 +104,7 @@ npm init -y
 npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
 
 # 3. Inisialisasi (nama aplikasi, id paket, folder web)
-npx cap init DanaKu com.danaku.app --web-dir=www
+npx cap init "Rafzi Cost" com.rafzicost.app --web-dir=www
 ```
 
 4. Buat folder `www` di dalam `danaku-app`, lalu **salin 6 berkas** (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md` boleh tidak) ke dalam `www`.
@@ -125,7 +127,7 @@ npx cap open android
 
 1. Kirim `app-debug.apk` ke HP (kabel USB, WhatsApp ke diri sendiri, Google Drive, dll).
 2. Buka berkas itu di HP. Jika diminta, izinkan **Instal aplikasi dari sumber ini** untuk aplikasi pengelola berkas yang Anda pakai.
-3. Ketuk **Instal**, lalu buka **DanaKu**.
+3. Ketuk **Instal**, lalu buka **Rafzi Cost**.
 
 ### Izin kamera pada APK
 
@@ -164,7 +166,7 @@ Di APK, PDF disimpan ke folder **Documents** HP dan lembar **Bagikan** muncul, j
 
 ## 6. Menjaga data tetap aman
 
-- Data disimpan di penyimpanan browser/aplikasi di HP. **Jangan** pilih "Hapus data situs/aplikasi" atau "Hapus data" pada pengaturan Chrome atau aplikasi DanaKu, karena semua catatan ikut hilang.
+- Data disimpan di penyimpanan browser/aplikasi di HP. **Jangan** pilih "Hapus data situs/aplikasi" atau "Hapus data" pada pengaturan Chrome atau aplikasi Rafzi Cost, karena semua catatan ikut hilang.
 - Membuang (uninstall) aplikasi juga menghapus datanya.
 - **Buat cadangan rutin**: ikon 🎨 → **Ekspor**. Simpan berkas `.json` di Google Drive atau kirim ke WhatsApp sendiri.
 - Pindah HP atau pulihkan data: pasang aplikasi, ikon 🎨 → **Impor**, pilih berkas `.json`. Impor **menggantikan** semua data yang ada.
@@ -194,3 +196,14 @@ Aplikasi menyimpan salinan sendiri di HP, jadi perubahan pada `index.html` tidak
 | Android Studio: *SDK location not found* | Buka **File → Settings → Languages & Frameworks → Android SDK**, pasang SDK yang disarankan, lalu **Gradle sync** ulang. |
 | `npx cap` tidak ditemukan | Pastikan perintah dijalankan di dalam folder `danaku-app` dan `npm install` selesai tanpa galat. |
 | Saat membuat APK ada galat Gradle/JDK | Gunakan JDK bawaan Android Studio: **File → Settings → Build Tools → Gradle → Gradle JDK**, pilih *jbr* / *Embedded JDK*. |
+
+---
+
+## 9. Ikon masih berlatar putih
+
+Android memberi latar putih pada ikon yang tidak ditandai *maskable*. Paket ini sudah menyertakan ikon maskable. Jika ikon di HP masih putih:
+
+1. Pastikan kelima berkas ikon dan `manifest.json` terbaru sudah diunggah, dan `sw.js` bernomor versi baru.
+2. **Ekspor cadangan** (ikon 🎨), lalu **copot** aplikasi dari HP dan **pasang ulang** lewat Chrome (menu ⋮ → **Instal aplikasi**).
+3. Pilih **Instal aplikasi**, bukan **Tambahkan ke layar utama**. Pintasan biasa tidak memakai ikon maskable.
+4. Jika Anda mengganti ikon sendiri, beri ruang kosong sekitar 20% di tepi, dan isi seluruh kotak gambar dengan warna latar (tanpa bagian transparan).

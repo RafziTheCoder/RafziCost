@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>DanaKu - Catatan Keuangan</title>
+<title>Rafzi Cost - Catatan Keuangan</title>
 <style>
 :root{--gold:#d9b44a;--gold2:#f5e0a0;--ink:#f4f8fb;--mut:rgba(244,248,251,.68);--card:rgba(5,28,48,.55);--line:rgba(217,180,74,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,7 +105,7 @@ label{display:block;font-size:12px;color:var(--gold2);margin:10px 0 4px}
 
 <div id="app">
 <header>
-  <div><h1>DanaKu</h1><small id="today"></small></div>
+  <div><h1>Rafzi Cost</h1><small id="today"></small></div>
   <button class="pal" data-a="theme" aria-label="Tema">🎨</button>
 </header>
 <div id="view"></div>
@@ -393,7 +393,7 @@ function vRecap(){
   const by={};list.filter(t=>t.type==='expense').forEach(t=>{const c=t.cat||'Lainnya';by[c]=(by[c]||0)+t.amount});
   const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=arr.length?arr[0][1]:1;
   return `<div class="card" style="margin-top:12px"><h3>Rentang Rekap</h3>
-  <div class="seg"><button data-a="rq" data-v="month">Bulan ini</button><button data-a="rq" data-v="last">Bulan lalu</button><button data-a="rq" data-v="year">Tahun ini</button><button data-a="rq" data-v="all">Semua</button></div>
+  <div class="seg"><button data-a="rq" data-v="today">Hari ini</button><button data-a="rq" data-v="week">Minggu ini</button><button data-a="rq" data-v="month">Bulan ini</button><button data-a="rq" data-v="last">Bulan lalu</button><button data-a="rq" data-v="year">Tahun ini</button><button data-a="rq" data-v="all">Semua</button></div>
   <div class="row"><div><label style="margin-top:0">Dari</label><input type="date" value="${R.from}" data-c="rfrom"></div><div><label style="margin-top:0">Sampai</label><input type="date" value="${R.to}" data-c="rto"></div></div></div>
   <div class="card"><h3>Ringkasan · ${list.length} catatan</h3><div class="sum">
    <div><small>Dana Masuk</small><b style="color:#4ade80">${rp(T.income)}</b></div><div><small>Pengeluaran</small><b style="color:#fb7185">${rp(T.expense)}</b></div>
@@ -401,7 +401,8 @@ function vRecap(){
    <div><small>Selisih periode</small><b>${rp(T.left)}</b></div><div><small>Sisa dana s.d. ${dateFmt(R.to)}</small><b>${rp(U.left)}</b></div></div>
    ${arr.length?`<h3 style="margin-top:16px">Pengeluaran per kategori</h3>${arr.map(([c,v])=>`<div class="catr"><span class="n">${esc(c)}</span><span class="b"><i style="width:${v/mx*100}%;background:${CATC[Math.max(0,CATS.indexOf(c))]}"></i></span><span class="v">${rp(v)}</span></div>`).join('')}`:''}
   </div><button class="btn" data-a="pdf">⬇ Unduh Rekap PDF</button>
-  <div class="formula" style="text-align:center;margin-top:8px">PDF memuat ringkasan, grafik pengeluaran, kategori dan daftar transaksi.</div>`;
+  <button class="btn ghost" style="margin-top:10px" data-a="xlsx">📊 Unduh Excel Pengeluaran (${list.filter(t=>t.type==='expense').length} data)</button>
+  <div class="formula" style="text-align:center;margin-top:8px">PDF memuat ringkasan, grafik, kategori dan transaksi. Excel hanya memuat daftar pengeluaran pada rentang di atas.</div>`;
 }
 
 /* ================= PDF (tanpa library, offline) ================= */
@@ -420,7 +421,7 @@ class Pdf{
   text(x,top,s,size,o){this.cur.push(textOp(x,top,s,size,o))}
   build(){
     const n=this.pages.length;
-    this.pages.forEach((p,i)=>{p.push(`${rgb([201,162,39],1)} .8 w 40 28 m 555 28 l S`);p.push(textOp(297.5,826,`DanaKu  ·  Halaman ${i+1} dari ${n}`,8,{a:'c',c:[110,120,130]}))});
+    this.pages.forEach((p,i)=>{p.push(`${rgb([201,162,39],1)} .8 w 40 28 m 555 28 l S`);p.push(textOp(297.5,826,`Rafzi Cost  ·  Halaman ${i+1} dari ${n}`,8,{a:'c',c:[110,120,130]}))});
     const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
     objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
@@ -444,9 +445,9 @@ function makePdf(from,to){
   const doc=new Pdf(),NAVY=[6,48,79],GOLD=[201,162,39],GRAY=[100,110,120],LM=40,RM=555;
   const TC={income:[22,163,74],expense:[220,38,38],saving:[202,138,4],emergency:[2,132,199]};
   function header(first){
-    if(first){doc.rect(0,0,595,76,NAVY);doc.rect(0,76,595,3,GOLD);doc.text(LM,34,'DanaKu',22,{b:1,c:[255,255,255]});doc.text(LM,54,'Laporan Keuangan',11,{c:[245,224,160]});
+    if(first){doc.rect(0,0,595,76,NAVY);doc.rect(0,76,595,3,GOLD);doc.text(LM,34,'Rafzi Cost',22,{b:1,c:[255,255,255]});doc.text(LM,54,'Laporan Keuangan',11,{c:[245,224,160]});
       doc.text(RM,32,'Periode',9,{a:'r',c:[245,224,160]});doc.text(RM,47,dateFmt(from)+' - '+dateFmt(to),11,{a:'r',b:1,c:[255,255,255]});doc.text(RM,63,'Dicetak '+dateFmt(today()),8,{a:'r',c:[200,215,230]});return 100}
-    doc.rect(0,0,595,34,NAVY);doc.rect(0,34,595,2,GOLD);doc.text(LM,22,'DanaKu - Laporan Keuangan',10,{b:1,c:[255,255,255]});doc.text(RM,22,dateFmt(from)+' - '+dateFmt(to),9,{a:'r',c:[245,224,160]});return 54}
+    doc.rect(0,0,595,34,NAVY);doc.rect(0,34,595,2,GOLD);doc.text(LM,22,'Rafzi Cost - Laporan Keuangan',10,{b:1,c:[255,255,255]});doc.text(RM,22,dateFmt(from)+' - '+dateFmt(to),9,{a:'r',c:[245,224,160]});return 54}
   let y=header(true);
   const need=h=>{if(y+h>800){doc.newPage();y=header(false)}};
   const sec=t=>{need(40);doc.text(LM,y,t,12,{b:1,c:NAVY});doc.line(LM,y+5,RM,y+5,GOLD,1);y+=20};
@@ -489,6 +490,48 @@ function makePdf(from,to){
   return doc.build();
 }
 /*PDF-END*/
+/*XLSX-START*/
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
+  const cd=cat(cen),eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cd.length,true);eo.setUint32(16,off,true);
+  return cat([...parts,cd,new Uint8Array(eo.buffer)]);
+}
+function xe(v){return String(v==null?'':v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function makeXlsx(from,to){
+  const L=S.tx.filter(t=>t.type==='expense'&&t.date>=from&&t.date<=to).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+  if(!L.length)return null;
+  const ser=d=>{const [y,m,dd]=d.split('-').map(Number);return Date.UTC(y,m-1,dd)/864e5+25569};
+  const is=(r,v,st)=>`<c r="${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  let rows=`<row r="1">${is('A1','Tanggal',1)}${is('B1','Jenis Pengeluaran',1)}${is('C1','Keterangan Pengeluaran',1)}${is('D1','Nominal Pengeluaran',1)}</row>`;
+  L.forEach((t,i)=>{const r=i+2;rows+=`<row r="${r}"><c r="A${r}" s="2"><v>${ser(t.date)}</v></c>${is('B'+r,t.cat||'Lainnya',0)}${is('C'+r,t.note||'',0)}<c r="D${r}" s="3"><v>${t.amount}</v></c></row>`});
+  const last=L.length+1,tr=last+1,total=sum(L);
+  rows+=`<row r="${tr}">${is('C'+tr,'Total Pengeluaran',1)}<c r="D${tr}" s="4"><f>SUM(D2:D${last})</f><v>${total}</v></c></row>`;
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rl='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zipStore([
+   {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+   {name:'_rels/.rels',data:X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rl}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:'xl/workbook.xml',data:X+`<workbook xmlns="${ns}" xmlns:r="${rl}"><sheets><sheet name="Pengeluaran" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+   {name:'xl/_rels/workbook.xml.rels',data:X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rl}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rl}/styles" Target="styles.xml"/></Relationships>`},
+   {name:'xl/styles.xml',data:X+`<styleSheet xmlns="${ns}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+   {name:'xl/worksheets/sheet1.xml',data:X+`<worksheet xmlns="${ns}"><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/><col min="3" max="3" width="40" customWidth="1"/><col min="4" max="4" width="22" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`}
+  ]);
+}
+/*XLSX-END*/
 
 /* ---------- simpan / unduh file ---------- */
 async function saveFile(bytes,name,mime){
@@ -527,19 +570,25 @@ document.addEventListener('click',e=>{
     case 'ckind':C.kind=v;C.gran=v==='expense'?'day':'month';render();break;
     case 'cgran':C.gran=v;render();break;
     case 'rq':{const n=new Date(),y=n.getFullYear(),m=n.getMonth();
-      if(v==='month'){R.from=ymd(new Date(y,m,1));R.to=today()}
+      if(v==='today'){R.from=R.to=today()}
+      else if(v==='week'){const off=(n.getDay()+6)%7;R.from=ymd(new Date(y,m,n.getDate()-off));R.to=ymd(new Date(y,m,n.getDate()-off+6))}
+      else if(v==='month'){R.from=ymd(new Date(y,m,1));R.to=today()}
       else if(v==='last'){R.from=ymd(new Date(y,m-1,1));R.to=ymd(new Date(y,m,0))}
       else if(v==='year'){R.from=y+'-01-01';R.to=today()}
       else{const ds=S.tx.map(t=>t.date).sort();R.from=ds[0]||today();R.to=today()}
       render();break}
     case 'pdf':{if(R.from>R.to){toast('Tanggal awal harus sebelum tanggal akhir');break}
-      try{saveFile(makePdf(R.from,R.to),`Rekap-DanaKu_${R.from}_${R.to}.pdf`,'application/pdf')}catch(err){toast('Gagal membuat PDF')}break}
+      try{saveFile(makePdf(R.from,R.to),`Rekap-Rafzi-Cost_${R.from}_${R.to}.pdf`,'application/pdf')}catch(err){toast('Gagal membuat PDF')}break}
+    case 'xlsx':{if(R.from>R.to){toast('Tanggal awal harus sebelum tanggal akhir');break}
+      let b=null;try{b=makeXlsx(R.from,R.to)}catch(err){toast('Gagal membuat Excel');break}
+      if(!b){toast('Tidak ada pengeluaran pada rentang ini');break}
+      saveFile(b,`Pengeluaran-Rafzi-Cost_${R.from}_${R.to}.xlsx`,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');break}
     case 'theme':themeSheet();break;
     case 'tmode':S.theme.mode=v;save();applyTheme();themeSheet();break;
     case 'tsolid':S.theme.c1=v;S.theme.mode='solid';save();applyTheme();themeSheet();break;
     case 'tgrad':S.theme.c1=GRADS[v][0];S.theme.c2=GRADS[v][1];S.theme.mode='gradient';save();applyTheme();themeSheet();break;
     case 'rmphoto':try{localStorage.removeItem(PK)}catch(x){}PHOTO='';S.theme.mode='default';save();applyTheme();themeSheet();break;
-    case 'export':pAll().then(ph=>{const s=JSON.stringify({app:'danaku',v:2,tx:S.tx,theme:S.theme,photos:ph});saveFile(new TextEncoder().encode(s),`Cadangan-DanaKu_${today()}.json`,'application/json')});break;
+    case 'export':pAll().then(ph=>{const s=JSON.stringify({app:'danaku',v:2,tx:S.tx,theme:S.theme,photos:ph});saveFile(new TextEncoder().encode(s),`Cadangan-Rafzi-Cost_${today()}.json`,'application/json')});break;
     case 'importpick':$('#fileImp').click();break;
   }
 });
