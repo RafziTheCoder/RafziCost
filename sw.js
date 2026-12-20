@@ -1,6 +1,6 @@
 // Service worker Rafzi Cost: menyimpan semua berkas di cache agar aplikasi jalan offline.
 // Jika Anda mengubah index.html, naikkan nomor versi di bawah (mis. v2) agar HP memperbarui cache.
-const V = 'danaku-v5';
+const V = 'danaku-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== V).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('danaku-') && k !== V).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
